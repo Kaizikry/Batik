@@ -148,11 +148,54 @@ test('create product works without the optional fields', function () {
     }
 });
 
+test('create product accepts a plain price from text or code', function () {
+    $marker = 'batik-test-' . wp_generate_uuid4();
+    try {
+        foreach ([['1000', 1000.0], ['309.90', 309.9], [229.5, 229.5], [289, 289.0]] as [$price, $stored]) {
+            $id = batik_create_product(batik_test_product_data($marker, ['price' => $price]));
+            assert_true(is_int($id), is_wp_error($id) ? $id->get_error_message() : 'no product id');
+            assert_same($stored, (float) wc_get_product($id)->get_variation_regular_price());
+        }
+    } finally {
+        batik_test_delete_products($marker);
+    }
+});
+
+test('create product removes everything when a size cannot be saved', function () {
+    $marker = 'batik-test-' . wp_generate_uuid4();
+    $parent_id = 0;
+    $attempts = 0;
+    // Lets two sizes save, then makes wp_insert_post refuse the rest.
+    $refuse = function (bool $empty, array $post) use (&$parent_id, &$attempts): bool {
+        if ($post['post_type'] !== 'product_variation') {
+            return $empty;
+        }
+        $parent_id = (int) $post['post_parent'];
+        return ++$attempts > 2 ? true : $empty;
+    };
+    add_filter('wp_insert_post_empty_content', $refuse, 10, 2);
+    try {
+        $result = batik_create_product(batik_test_product_data($marker));
+        assert_true(is_wp_error($result), 'reported success with sizes missing');
+        assert_same('batik_save', $result->get_error_code());
+        assert_true($parent_id > 0, 'the filter never saw a variation');
+        assert_same([], batik_test_product_ids($marker));
+        assert_same([], batik_test_variation_ids($parent_id));
+    } finally {
+        remove_filter('wp_insert_post_empty_content', $refuse, 10);
+        batik_test_delete_products($marker);
+    }
+});
+
 test('create product refuses bad input and saves nothing', function () {
     $marker = 'batik-test-' . wp_generate_uuid4();
     $bad = [
         'price 0' => ['price' => 0],
         'price not a number' => ['price' => 'abc'],
+        'price in scientific notation' => ['price' => '1e3'],
+        'price with three decimals' => ['price' => '9.999'],
+        'price with a trailing newline' => ['price' => "309\n"],
+        'negative price' => ['price' => -5],
         'empty name' => ['name' => '  '],
         'negative stock' => ['stock' => ['M' => -1]],
         'fractional stock' => ['stock' => ['M' => 1.5]],

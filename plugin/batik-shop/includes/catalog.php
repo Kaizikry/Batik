@@ -102,7 +102,9 @@ function batik_create_product(array $data): int|WP_Error
         return new WP_Error('batik_name', __('Enter a product name.', 'batik-shop'));
     }
     $price = $data['price'] ?? '';
-    if (!is_numeric($price) || $price <= 0) {
+    // is_numeric() is too loose: WooCommerce would strip the "e" from "1e3" and store 13.
+    $plain = (is_string($price) || is_int($price) || is_float($price)) && preg_match('/^\d+(\.\d{1,2})?$/D', (string) $price);
+    if (!$plain || $price <= 0) {
         return new WP_Error('batik_price', __('Enter a price above 0.', 'batik-shop'));
     }
     $category = $data['category'] ?? '';
@@ -173,6 +175,7 @@ function batik_create_product(array $data): int|WP_Error
         return new WP_Error('batik_save', __('The product could not be saved.', 'batik-shop'));
     }
 
+    $saved = [];
     foreach (BATIK_SIZES as $position => $size) {
         $variation = new WC_Product_Variation();
         $variation->set_parent_id($id);
@@ -181,7 +184,15 @@ function batik_create_product(array $data): int|WP_Error
         $variation->set_regular_price((string) $price);
         $variation->set_manage_stock(true);
         $variation->set_stock_quantity($stock[$size] ?? 0);
-        $variation->save();
+        // A failed insert throws nothing; the ID just stays 0.
+        if (!$variation->save()) {
+            foreach ($saved as $made) {
+                $made->delete(true);
+            }
+            $product->delete(true);
+            return new WP_Error('batik_save', __('The product could not be saved.', 'batik-shop'));
+        }
+        $saved[] = $variation;
     }
     // Brings the parent's price range and stock status in line with its sizes.
     WC_Product_Variable::sync($id);
