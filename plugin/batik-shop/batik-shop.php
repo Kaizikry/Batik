@@ -12,3 +12,5 @@
 defined('ABSPATH') || exit;
 
 define('BATIK_SHOP_DIR', __DIR__);
+
+require_once BATIK_SHOP_DIR . '/includes/catalog.php';
