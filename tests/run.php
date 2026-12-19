@@ -8,26 +8,28 @@ if (!$root) {
 }
 $_SERVER['HTTP_HOST'] = 'batik.local';
 $_SERVER['REQUEST_URI'] = '/';
-// WordPress's fatal error screen would hide which line broke a test run.
-define('WP_DISABLE_FATAL_ERROR_HANDLER', true);
-require $root . '/wp-load.php';
-require_once ABSPATH . 'wp-admin/includes/plugin.php';
-
 $batik_run = ['filter' => $argv[1] ?? '', 'file' => '', 'passed' => 0, 'failed' => 0, 'finished' => false];
 
-// Code under test that calls exit must not end the run looking like a success.
+// wp_die() (such as for a stopped database) or an exit in code under test must not
+// look like a success, so this is registered before WordPress loads.
 register_shutdown_function(function () {
     global $batik_run;
     if (!$batik_run['finished']) {
-        echo "\nTest run stopped early in {$batik_run['file']}\n";
+        $where = $batik_run['file'] !== '' ? "in {$batik_run['file']}" : 'while loading WordPress';
+        echo "\nTest run stopped early $where\n";
         // The site hides PHP errors (WP_DEBUG_DISPLAY false), so print a fatal one here.
         $error = error_get_last();
-        if ($error && $error['type'] === E_ERROR) {
+        if ($error && ($error['type'] & (E_ERROR | E_PARSE | E_COMPILE_ERROR))) {
             echo "{$error['message']}\n";
         }
         exit(1);
     }
 });
+
+// WordPress's fatal error screen would hide which line broke a test run.
+define('WP_DISABLE_FATAL_ERROR_HANDLER', true);
+require $root . '/wp-load.php';
+require_once ABSPATH . 'wp-admin/includes/plugin.php';
 
 function test(string $name, callable $fn): void
 {

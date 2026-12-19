@@ -12,6 +12,11 @@ $env:WP_ROOT = [IO.Path]::GetFullPath((Join-Path $sitePath 'app\public'))
 $php = "$env:APPDATA\Local\lightning-services\php-8.2.29+0\bin\win64\php.exe"
 $ini = "$env:APPDATA\Local\run\$($site.id)\conf\php\php.ini"
 
+# If PHP cannot start, $LASTEXITCODE keeps its old value and the run would look like a success.
+foreach ($needed in $php, $ini) {
+    if (-not (Test-Path -LiteralPath $needed)) { throw "Not found: $needed. Is the site set up in LocalWP?" }
+}
+
 # With 'Stop', a caller's 2>&1 would turn PHP's first stderr line into a script error.
 $ErrorActionPreference = 'Continue'
 # display_startup_errors=0 hides Local's harmless php_imagick.dll warning.
