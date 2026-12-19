@@ -19,6 +19,8 @@ foreach ($needed in $php, $ini) {
 
 # With 'Stop', a caller's 2>&1 would turn PHP's first stderr line into a script error.
 $ErrorActionPreference = 'Continue'
+# A php.exe that exists but cannot launch leaves this as it is, so start from failure.
+$global:LASTEXITCODE = 1
 # display_startup_errors=0 hides Local's harmless php_imagick.dll warning.
 & $php -c $ini -d display_startup_errors=0 @args
 exit $LASTEXITCODE
