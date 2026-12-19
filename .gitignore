@@ -1,0 +1,4 @@
+local-admin.txt
+.codex/
+*.log
+design/_view/
