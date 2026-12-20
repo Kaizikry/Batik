@@ -414,6 +414,281 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
     text-align: center;
 }
 
+/* A picture slot with no picture yet. */
+.print__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 5;
+    background: var(--color-paper-3);
+    color: var(--color-ink-2);
+    font-size: 15px;
+}
+
+/* Masking tape holding a print to the wall. */
+.tape {
+    position: absolute;
+    width: 96px;
+    height: 28px;
+    background: #E8DDB8;
+    opacity: 0.82;
+    box-shadow: 0 1px 2px rgb(43 31 24 / 13%);
+    pointer-events: none;
+}
+
+.screen-reader-text {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- home page ---------- */
+.home:focus { outline: none; }
+.home > section { padding-inline: var(--gutter); }
+.home > section > * {
+    max-width: calc(var(--content-max) - 2 * 64px);
+    margin-inline: auto;
+}
+.home-empty { color: var(--color-muted); }
+
+/* Hero: paper-2 at 55% over paper, as in the mockup. */
+.home-hero {
+    position: relative;
+    background: #EEE7DC;
+    padding-top: clamp(40px, 6vw, 70px);
+}
+.home-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+.home-hero__title {
+    max-width: 5em;
+    margin: 0 0 clamp(28px, 4vw, 52px);
+    font-size: clamp(64px, 7.8vw, 112px);
+    line-height: 0.93;
+    letter-spacing: -0.013em;
+}
+.home-hero__lede { max-width: 26em; margin-bottom: 26px; color: var(--color-ink-2); font-size: 21px; line-height: 32px; }
+.home-hero__actions { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 26px; }
+.home-hero__actions .btn { min-width: 190px; }
+.home-hero__note { font-size: 20px; line-height: 28px; }
+
+.home-hero__art { position: relative; min-height: 640px; }
+.home-hero__strips { position: absolute; top: 12px; left: 0; display: flex; gap: 0; }
+.home-hero__strips .strip { width: 62px; margin-right: -12px; }
+.home-hero__strips .strip:nth-child(1) { height: 330px; }
+.home-hero__strips .strip:nth-child(2) { height: 316px; margin-top: 8px; }
+.home-hero__strips .strip:nth-child(3) { height: 302px; margin-top: 16px; }
+.home-hero__strips .strip:nth-child(4) { height: 288px; margin-top: 24px; }
+.home-hero__print {
+    position: relative;
+    z-index: 1;
+    width: min(520px, 80%);
+    margin-left: auto;
+    transform: rotate(-1.6deg);
+}
+.home-hero__art .tape { z-index: 2; }
+.home-hero__art .tape--top { top: -14px; right: 22%; transform: rotate(3deg); }
+.home-hero__art .tape--side { top: 64%; right: calc(min(520px, 80%) - 56px); width: 80px; transform: rotate(-58deg); }
+.home-hero .wax-line {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: calc(100% + 2 * var(--gutter));
+    max-width: none;
+    height: clamp(50px, 8vw, 110px);
+    margin: -70px calc(-1 * var(--gutter)) 0;
+    color: var(--color-ink);
+}
+
+.home-statement { padding-top: clamp(56px, 7vw, 100px); }
+.home-statement__text {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(34px, 4.2vw, 60px);
+    line-height: 1.1;
+}
+
+/* Men and women: two prints side by side, the second set lower, as on a wall. */
+.home-categories { padding-top: clamp(48px, 6vw, 100px); }
+.home-categories__inner, .home-dyes__inner, .home-motif__inner, .home-popups__inner {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 32px;
+}
+.home-category--men { grid-column: 1 / span 6; }
+.home-category--women { grid-column: 8 / span 5; padding-top: 120px; }
+.home-category__picture { position: relative; }
+.home-category__word {
+    position: absolute;
+    left: 13%;
+    bottom: 13%;
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(64px, 6.7vw, 96px);
+    line-height: 1;
+}
+.home-category .wall-label { margin-top: 28px; }
+.home-category__link { display: inline-block; margin-top: 16px; }
+
+.home-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 28px;
+    border-top: 1.5px solid var(--color-ink);
+}
+.home-section-head h2 { margin: 0; }
+
+.home-new { padding-top: clamp(72px, 8vw, 110px); padding-bottom: clamp(72px, 8vw, 120px); }
+.home-new__list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 40px;
+    margin: 44px auto 0;
+    padding: 0;
+    list-style: none;
+}
+.piece:nth-child(even) { margin-top: 28px; }
+.piece__picture { display: block; }
+.piece .print { padding: 9%; }
+.piece .wall-label__name { font-size: 22px; }
+.piece .wall-label__name a { color: inherit; text-decoration: none; }
+.piece .wall-label__name a:hover { text-decoration: underline; text-decoration-color: var(--color-signal); text-underline-offset: 4px; }
+.piece .wall-label__meta { margin-bottom: 0; }
+
+/* Choose by dye: paper-3 at 60% over paper. Muted text fails AA here, so labels use ink-2. */
+.home-dyes { background: #E7DED1; padding-block: 70px 80px; }
+.home-dyes__choose { grid-column: 1 / span 6; }
+.home-dyes__sample { grid-column: 8 / span 4; }
+.home-dyes__lede { max-width: 26em; color: var(--color-ink-2); font-size: 18px; line-height: 28px; }
+.home-dyes__line {
+    display: flex;
+    gap: 78px;
+    max-width: 620px;
+    margin: 76px 0 0;
+    padding: 4px 0 0 60px;
+    border-top: 2px solid var(--color-ink);
+    list-style: none;
+}
+.home-dyes__line li:nth-child(2) { margin-top: 70px; }
+.home-dyes__line .strip { display: block; }
+.home-dyes__line .strip:hover .strip__body { background: var(--color-paper-2); }
+.home-dyes__line .strip:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 4px; }
+.home-dyes .wall-label__detail { color: var(--color-ink-2); }
+
+/* The motif story: a large plate and a short text beside it. */
+.home-motif { padding-top: clamp(80px, 8vw, 120px); }
+.home-motif__plate { grid-column: 1 / span 7; }
+.home-motif__text { grid-column: 9 / span 4; padding-top: 30px; }
+.home-motif__story { color: var(--color-ink-2); font-size: 18px; line-height: 28px; }
+.home-motif__story p:first-child::first-letter {
+    float: left;
+    margin: 6px 10px 0 0;
+    color: var(--color-signal);
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 84px;
+    line-height: 0.75;
+}
+.home-motif__plate .print__note { font-size: 20px; }
+
+/* Pop-up dates: a ruled list of where the maker will be. */
+.home-popups { padding-block: clamp(80px, 9vw, 140px) 140px; }
+.home-popups__inner { padding-top: 36px; border-top: 1.5px solid var(--color-ink); }
+.home-popups__intro { grid-column: 1 / span 4; }
+.home-popups__note { margin-top: 40px; color: var(--color-muted); font-size: 17px; line-height: 26px; }
+.home-popups__dates { grid-column: 5 / span 8; }
+.popup-list { margin: 0 0 28px; padding: 0; list-style: none; border-bottom: 1px solid var(--color-rule); }
+.popup {
+    display: grid;
+    grid-template-columns: 4fr 5fr 3fr;
+    gap: 24px;
+    align-items: baseline;
+    padding: 28px 0 24px;
+}
+.popup + .popup { border-top: 1px solid var(--color-rule); }
+.popup p { margin: 0; }
+.popup__when, .popup__venue { font-family: var(--font-display); font-weight: 300; font-size: 28px; line-height: 34px; }
+.popup__city { color: var(--color-muted); font-size: 16px; line-height: 24px; }
+.popup--undated .popup__when, .popup--undated .popup__venue { color: var(--color-muted); }
+.popup__next {
+    display: block;
+    width: max-content;
+    margin-top: 6px;
+    color: var(--color-signal);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+@media (max-width: 959px) {
+    .home-hero { padding-top: 20px; }
+    .home-hero__inner { grid-template-columns: 1fr; gap: 0; }
+    .home-hero__title { margin-bottom: 26px; }
+    .home-hero__lede { margin-bottom: 20px; font-size: 17px; line-height: 26px; }
+    .home-hero__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .home-hero__actions .btn { min-width: 0; min-height: 50px; padding: 0 12px; }
+    .home-hero__note { font-size: 18px; line-height: 24px; }
+    .home-hero__art { min-height: 0; margin-top: 30px; padding-bottom: 40px; }
+    .home-hero__strips { left: auto; right: 0; top: 30px; }
+    .home-hero__strips .strip { width: 46px; margin-right: -22px; }
+    .home-hero__strips .strip__name { display: none; } /* too narrow to read once they overlap */
+    .home-hero__print { width: 72%; margin: 16px 0 0 4%; transform: rotate(-2deg); }
+    .home-hero__art .tape--top { top: 2px; left: 26%; right: auto; width: 70px; }
+    .home-hero__art .tape--side { display: none; }
+    .home-hero .wax-line { margin-top: -20px; }
+
+    .home-statement__text { font-size: 34px; line-height: 38px; }
+    .home-statement > * { padding-right: 0; }
+
+    .home-categories__inner, .home-dyes__inner, .home-motif__inner, .home-popups__inner { display: block; }
+    .home-category + .home-category { margin-top: 56px; }
+    .home-category--women { padding-top: 0; }
+    .home-category .wall-label { margin-top: 20px; }
+
+    .home-section-head { padding-top: 20px; }
+    .home-new__list { grid-template-columns: 1fr 1fr; gap: 32px 22px; margin-top: 28px; }
+    .piece:nth-child(5) { display: none; }
+    .piece:nth-child(even) { margin-top: 20px; }
+    .piece .wall-label { margin-top: 12px; }
+    .piece .wall-label__name { font-size: 19px; line-height: 22px; }
+    .piece .wall-label__meta { flex-wrap: wrap; gap: 0 8px; }
+    .piece .wall-label__price { font-size: 17px; }
+
+    .home-dyes { padding-block: 40px 60px; }
+    .home-dyes__line { gap: 24px; justify-content: space-between; margin-top: 40px; padding-left: 20px; padding-right: 20px; }
+    .home-dyes__line li:nth-child(2) { margin-top: 50px; }
+    .home-dyes__line .strip { width: 60px; height: 250px; }
+    .home-dyes__sample { margin-top: 56px; }
+
+    .home-motif__text { padding-top: 40px; }
+
+    .home-popups { padding-block: 64px 80px; }
+    .home-popups__inner { padding-top: 24px; }
+    .home-popups__note { margin-top: 12px; }
+    .popup { display: block; padding: 16px 0; }
+    .popup .popup__when { margin-bottom: 4px; font-size: 22px; line-height: 28px; }
+    .popup__venue { font-family: var(--font-body); font-weight: 400; font-size: 15px; line-height: 22px; color: var(--color-muted); }
+    .popup__venue, .popup__city { display: inline; }
+    .popup__city::before { content: ", "; }
+    .popup__next { display: inline-block; margin: 0 0 0 12px; vertical-align: 3px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .btn, .link, .main-nav a { transition: background-color 120ms ease, text-decoration-thickness 120ms ease; }
 }
