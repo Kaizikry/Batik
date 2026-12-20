@@ -32,7 +32,9 @@ add_action('admin_menu', function () {
 
 function batik_settings_page(): void
 {
-    echo '<div class="wrap"><h1>Shop settings</h1><form method="post" action="options.php">';
+    echo '<div class="wrap"><h1>Shop settings</h1>';
+    settings_errors();
+    echo '<form method="post" action="options.php">';
     settings_fields('batik_settings');
     echo '<table class="form-table">';
     $fields = [

@@ -76,6 +76,28 @@ test('upcoming popups drop finished events and put undated last', function () {
     }
 });
 
+test('upcoming popups cope with unpadded dates and reversed ranges', function () {
+    $marker = 'zzpopuptest' . wp_generate_password(8, false, false);
+    try {
+        batik_test_make_popup($marker, 'Unpadded', '2027-1-5', '2027-1-8');
+        batik_test_make_popup($marker, 'Reversed', '2027-01-10', '2027-01-02');
+        $titles = fn (string $today) => array_map(
+            fn ($r) => trim(substr($r['title'], strlen($marker))),
+            array_values(array_filter(batik_upcoming_popups($today), fn ($r) => str_starts_with($r['title'], $marker)))
+        );
+        assert_same(['Unpadded', 'Reversed'], $titles('2027-01-01'));
+        assert_same(['Reversed'], $titles('2027-01-09'));
+        assert_same([], $titles('2027-01-11'));
+        $row = array_values(array_filter(batik_upcoming_popups('2027-01-01'), fn ($r) => str_ends_with($r['title'], 'Unpadded')))[0];
+        assert_same('2027-01-05', $row['start']);
+        assert_same('2027-01-08', $row['end']);
+        assert_same('2027-01-05', batik_clean_date('2027-1-5'));
+        assert_same('', batik_clean_date('junk'));
+    } finally {
+        batik_test_delete_posts('batik_popup', $marker);
+    }
+});
+
 test('whatsapp url', function () {
     $previous = get_option('batik_whatsapp', null);
     try {

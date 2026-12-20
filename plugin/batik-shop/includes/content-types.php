@@ -73,7 +73,7 @@ add_action('save_post_batik_popup', function (int $post_id) {
     foreach (array_keys(BATIK_POPUP_FIELDS) as $key) {
         $raw = isset($_POST["batik_$key"]) ? wp_unslash($_POST["batik_$key"]) : '';
         if ($key === 'start' || $key === 'end') {
-            $value = batik_parse_date((string) $raw) ? (string) $raw : '';
+            $value = batik_clean_date((string) $raw);
         } elseif ($key === 'map_url') {
             $value = esc_url_raw((string) $raw);
         } else {
@@ -91,6 +91,13 @@ function batik_parse_date(string $value): ?DateTimeImmutable
         return null;
     }
     return $date;
+}
+
+/** A date as Y-m-d, or an empty string when it is not a real date. */
+function batik_clean_date(string $value): string
+{
+    $date = batik_parse_date(trim($value));
+    return $date ? $date->format('Y-m-d') : '';
 }
 
 /** "12 to 18 Jan", "28 Feb to 6 Mar", "12 Jan" for one day, "Dates to come" without a start. */
@@ -126,8 +133,9 @@ function batik_upcoming_popups(string $today, int $limit = 0): array
     $dated = [];
     $undated = [];
     foreach ($posts as $post) {
-        $start = (string) get_post_meta($post->ID, 'start', true);
-        $end = (string) get_post_meta($post->ID, 'end', true);
+        // Meta may have been written directly, so normalise before comparing as strings.
+        $start = batik_clean_date((string) get_post_meta($post->ID, 'start', true));
+        $end = batik_clean_date((string) get_post_meta($post->ID, 'end', true));
         $row = [
             'title' => $post->post_title,
             'city' => (string) get_post_meta($post->ID, 'city', true),
@@ -136,11 +144,11 @@ function batik_upcoming_popups(string $today, int $limit = 0): array
             'end' => $end,
             'map_url' => (string) get_post_meta($post->ID, 'map_url', true),
         ];
-        if (!batik_parse_date($start)) {
+        if ($start === '') {
             $undated[] = $row;
             continue;
         }
-        $last = batik_parse_date($end) ? $end : $start;
+        $last = max($start, $end);
         if ($last >= $today) {
             $dated[] = $row;
         }
