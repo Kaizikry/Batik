@@ -30,6 +30,11 @@
         </div>
     </div>
 </footer>
+<?php if (function_exists('batik_whatsapp_url')) : ?>
+    <a class="whatsapp-button" href="<?php echo esc_url(batik_whatsapp_url()); ?>" target="_blank" rel="noopener">
+        <?php esc_html_e('Chat on WhatsApp', 'batik-atelier'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'batik-atelier'); ?></span>
+    </a>
+<?php endif; ?>
 <?php wp_footer(); ?>
 </body>
 </html>

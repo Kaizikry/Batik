@@ -448,6 +448,31 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
     border: 0;
 }
 
+/* Chat on WhatsApp: a paper button pinned to the bottom right of every page. */
+.whatsapp-button {
+    position: fixed;
+    right: 50px;
+    bottom: 24px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 22px;
+    border: 1.2px solid var(--color-ink);
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-s);
+    font: 700 15px/24px var(--font-body);
+    text-decoration: none;
+}
+.whatsapp-button:hover { background: var(--color-paper-2); }
+@media (max-width: 959px) {
+    .whatsapp-button { right: 16px; bottom: 16px; min-height: 44px; padding: 0 16px; font-size: 14px; }
+}
+/* Room at the end of the page so the pinned button never hides the last footer line. */
+.site-footer { padding-bottom: 80px; }
+
 /* ---------- home page ---------- */
 .home:focus { outline: none; }
 .home > section { padding-inline: var(--gutter); }
@@ -484,6 +509,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .home-hero__art { position: relative; min-height: 640px; }
 .home-hero__strips { position: absolute; top: 12px; left: 0; display: flex; gap: 0; }
 .home-hero__strips .strip { width: 62px; margin-right: -12px; }
+.home-hero__strips .strip:last-child { margin-right: 0; } /* a negative margin on the last one pushed the page wider */
 .home-hero__strips .strip:nth-child(1) { height: 330px; }
 .home-hero__strips .strip:nth-child(2) { height: 316px; margin-top: 8px; }
 .home-hero__strips .strip:nth-child(3) { height: 302px; margin-top: 16px; }

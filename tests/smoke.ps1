@@ -83,9 +83,22 @@ foreach ($dye in 'sogan', 'indigo', 'secang', 'kunyit') {
     Check "dye strip links to $dye" ($dyeSection -match ('<a\s[^>]*class="[^"]*\bstrip\b[^"]*"[^>]*href="' + [regex]::Escape("$Base/shop/?filter_dye=$dye") + '"|<a\s[^>]*href="' + [regex]::Escape("$Base/shop/?filter_dye=$dye") + '"[^>]*class="[^"]*\bstrip\b'))
 }
 
-# Seeded pop-ups (scripts\seed-demo.php): the soonest is Mid Valley Megamall, 12 to 18 Jan 2027.
-$next = [regex]::Match((Section 'home-popups'), '<li\s[^>]*class="[^"]*\bpopup--next\b.*?</li>', 'Singleline').Value
-Check 'next pop-up venue (Mid Valley Megamall)' ((& $textOf $next) -match 'Mid Valley Megamall')
+# The next pop-up is the soonest dated one that has not ended; WordPress is asked which that is.
+$expectedNext = (& "$PSScriptRoot\..\scripts\php.ps1" "$PSScriptRoot\next-popup.php" 2>$null | Out-String).Trim()
+Check 'WordPress answered which pop-up is next' ($LASTEXITCODE -eq 0)
+$popupSection = Section 'home-popups'
+$nextItems = [regex]::Matches($popupSection, '<li\s[^>]*class="[^"]*\bpopup--next\b.*?</li>', 'Singleline')
+if ($expectedNext) {
+    $next = if ($nextItems.Count) { $nextItems[0].Value } else { '' }
+    $venue = & $textOf ([regex]::Match($next, '<p\s[^>]*class="popup__venue"[^>]*>(.*?)</p>', 'Singleline').Groups[1].Value)
+    $when = & $textOf ([regex]::Match($next, '<p\s[^>]*class="popup__when"[^>]*>(.*?)</p>', 'Singleline').Groups[1].Value)
+    Check "next pop-up is the soonest upcoming one ($expectedNext)" ($nextItems.Count -eq 1 -and $venue -eq (& $decode $expectedNext))
+    Check 'next pop-up shows its dates' ($when -match '^\d{1,2} [A-Z][a-z]{2}|^\d{1,2} to \d{1,2} [A-Z][a-z]{2}')
+} else {
+    Check 'no upcoming pop-up: none is marked next' ($nextItems.Count -eq 0 -and $popupSection -match 'class="home-empty"|class="popup ')
+}
+
+Check 'WhatsApp chat link' ($html -match '<a\s[^>]*class="whatsapp-button"[^>]*href="https://wa\.me/\d+"[^>]*target="_blank"[^>]*rel="noopener"')
 
 $story = Section 'home-motif'
 Check 'motif story is marked as a draft' ((& $textOf $story) -match 'Draft, to confirm with the maker')
