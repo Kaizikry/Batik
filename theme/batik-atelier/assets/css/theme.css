@@ -1,0 +1,419 @@
+/* Sogan Atelier: base, header, footer and shared components. Tokens live in tokens.css. */
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: 400 17px/1.5 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+    margin: 0 0 0.5em;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-synthesis: none;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+h1 { font-size: clamp(2.75rem, 6vw, 6rem); }
+h2 { font-size: clamp(2.25rem, 4vw, 3.375rem); }
+h3 { font-size: clamp(1.5rem, 2.2vw, 1.75rem); }
+
+p { margin: 0 0 1em; }
+img { max-width: 100%; height: auto; display: block; }
+
+a { color: inherit; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+}
+
+.entry__content a, .link {
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+}
+.entry__content a:hover, .link:hover { text-decoration-thickness: 3px; }
+
+.skip-link {
+    position: absolute;
+    left: var(--gutter);
+    top: -100px;
+    z-index: 100;
+    padding: 10px 16px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-radius: var(--radius);
+    font-weight: 700;
+}
+.skip-link:focus { top: 8px; }
+
+.site-main {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 56px var(--gutter) 120px;
+}
+.site-main:focus { outline: none; }
+.entry__content { max-width: 40em; color: var(--color-ink-2); }
+
+/* ---------- header ---------- */
+.notice-strip {
+    margin: 0;
+    padding: 5px var(--gutter);
+    background: var(--color-paper-2);
+    color: var(--color-ink-2);
+    font-size: 13px;
+    line-height: 22px;
+    text-align: center;
+}
+.notice-strip__short { display: none; }
+
+.header-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: var(--content-max);
+    min-height: 88px;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+}
+.site-header { border-bottom: 1px solid var(--color-rule); }
+
+.wordmark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--color-ink);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.wordmark__name {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 40px;
+    line-height: 46px;
+}
+.wordmark .wax-line { width: 120px; height: 12px; margin-top: -2px; color: var(--color-ink); }
+
+.main-nav { flex: 1; }
+.main-nav__list {
+    display: flex;
+    gap: 34px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+/* The last item (Find us) sits on the right, beside the cart, as in the mockup. */
+.main-nav__list > li:last-child { margin-left: auto; }
+
+.main-nav a, .header-tools a {
+    display: inline-block;
+    padding: 10px 0 8px;
+    color: var(--color-ink);
+    font-size: 16px;
+    line-height: 24px;
+    text-decoration: none;
+}
+.main-nav a:hover, .main-nav .current-menu-item > a, .main-nav .current-menu-ancestor > a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+}
+.main-nav .current-menu-item > a, .main-nav .current-menu-ancestor > a { font-weight: 700; }
+
+.header-tools {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    margin-left: 34px;
+}
+.header-tools .cart-link { font-weight: 700; }
+
+.mobile-menu { display: none; }
+
+@media (max-width: 959px) {
+    .notice-strip { padding-block: 4px; font-size: 12px; line-height: 20px; }
+    .notice-strip__long { display: none; }
+    .notice-strip__short { display: inline; }
+
+    .header-bar { min-height: 68px; justify-content: space-between; padding: 0 20px; }
+    .main-nav { display: none; }
+    .header-tools { margin-left: auto; gap: 20px; }
+    .header-tools a { font-size: 15px; font-weight: 700; }
+
+    .wordmark__name { font-size: 34px; line-height: 40px; }
+    .wordmark .wax-line { width: 110px; height: 10px; }
+
+    .mobile-menu { display: block; }
+    .mobile-menu__toggle {
+        display: inline-block;
+        padding: 10px 0;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 22px;
+        cursor: pointer;
+        list-style: none;
+    }
+    .mobile-menu__toggle::-webkit-details-marker { display: none; }
+    .mobile-menu[open] .mobile-menu__toggle {
+        text-decoration: underline;
+        text-decoration-color: var(--color-signal);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 6px;
+    }
+    .mobile-menu__panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        z-index: 50;
+        padding: 8px 20px 28px;
+        background: var(--color-paper);
+        border-top: 1px solid var(--color-rule);
+        border-bottom: 1px solid var(--color-rule);
+        box-shadow: var(--shadow-s);
+    }
+    .mobile-menu__list { margin: 0; padding: 0; list-style: none; }
+    .mobile-menu__list li + li { border-top: 1px solid var(--color-rule); }
+    .mobile-menu__list a {
+        display: block;
+        padding: 14px 0;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: 28px;
+        line-height: 34px;
+        text-decoration: none;
+    }
+    .mobile-menu__list .current-menu-item > a {
+        text-decoration: underline;
+        text-decoration-color: var(--color-signal);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 8px;
+    }
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+    background: var(--color-paper-3);
+    color: var(--color-ink);
+}
+.site-footer__inner {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 56px var(--gutter) 28px;
+}
+.footer-wordmark {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(62px, 10.4vw, 150px);
+    line-height: 1.07;
+    letter-spacing: -0.01em;
+}
+.site-footer .wax-line { display: block; width: 86%; height: 40px; margin: 0; color: var(--color-ink); }
+
+.footer-columns {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: 32px;
+    row-gap: 32px;
+    margin-top: 40px;
+}
+.footer-menu { grid-column: span 2; }
+.footer-columns > :not(.footer-menu) { grid-column: 8 / -1; }
+.footer-menu__heading {
+    margin: 0 0 12px;
+    font-size: 22px;
+    line-height: 28px;
+    letter-spacing: 0;
+}
+.footer-menu__list { margin: 0; padding: 0; list-style: none; }
+.footer-menu__list a {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--color-ink-2);
+    font-size: 15px;
+    line-height: 22px;
+    text-decoration: none;
+}
+.footer-menu__list a:hover { text-decoration: underline; text-decoration-color: var(--color-signal); text-underline-offset: 4px; }
+
+.footer-base {
+    display: flex;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: 48px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-ink-2); /* muted fails AA on paper-3 */
+    font-size: 14px;
+    line-height: 20px;
+}
+.footer-base p { margin: 0; }
+.footer-base p:last-child { text-align: right; }
+
+@media (max-width: 959px) {
+    .site-footer__inner { padding: 30px 20px 28px; }
+    .site-footer .wax-line { width: 100%; height: 24px; }
+    .footer-columns { grid-template-columns: repeat(3, 1fr); column-gap: 16px; margin-top: 28px; }
+    .footer-menu { grid-column: span 1; }
+    .footer-columns > :not(.footer-menu) { grid-column: 1 / -1; }
+    .footer-menu__heading { font-family: var(--font-body); font-weight: 400; font-size: 15px; line-height: 22px; color: var(--color-ink-2); }
+    .footer-menu__list a { font-size: 14px; line-height: 20px; padding: 6px 0; }
+    .footer-base { flex-direction: column; gap: 10px; margin-top: 36px; font-size: 13px; }
+    .footer-base p:last-child { text-align: left; }
+}
+
+/* ---------- components ---------- */
+
+/* Buttons: ink fill for the main action, ink outline for the second. Never a dye colour. */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 30px;
+    border: 1.2px solid var(--color-ink);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-ink);
+    font: 700 16px/24px var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn:hover { background: var(--color-paper-2); }
+.btn:active { box-shadow: var(--shadow-press); }
+.btn--ink { background: var(--color-ink); color: var(--color-paper); }
+.btn--ink:hover { background: var(--color-ink-2); border-color: var(--color-ink-2); }
+
+/* Cotton card: card stock with an inner frame and a soft lifted shadow. */
+.card {
+    position: relative;
+    padding: 32px;
+    background: var(--color-card);
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+}
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid var(--color-card-edge);
+    pointer-events: none;
+}
+.card--flat { box-shadow: var(--shadow-s); }
+
+/* Matted print: how every picture is shown. */
+.print {
+    position: relative;
+    margin: 0;
+    padding: clamp(15px, 7%, 56px);
+    background: var(--color-card);
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+}
+.print::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--color-card-edge);
+    pointer-events: none;
+}
+.print--flat { box-shadow: var(--shadow-s); }
+.print__slot { position: relative; }
+.print__slot img { width: 100%; }
+.print__slot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 1px 2px rgb(43 31 24 / 25%);
+    pointer-events: none;
+}
+.print__note, .pencil {
+    font-family: var(--font-pencil);
+    color: var(--color-pencil-text);
+}
+.print__note { margin: 10px 2px 0; font-size: 17px; line-height: 22px; }
+
+/* Wall label: the name, detail, price and edition under a print. */
+.wall-label { margin-top: 20px; }
+.wall-label__name { margin: 0; font-family: var(--font-display); font-weight: 300; font-size: 24px; line-height: 28px; }
+.wall-label__detail { margin: 2px 0 0; color: var(--color-muted); font-size: 14px; line-height: 20px; }
+.wall-label__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 6px; }
+.wall-label__price { font-family: var(--font-display); font-weight: 300; font-size: 20px; line-height: 26px; }
+.wall-label__edition { font-family: var(--font-pencil); color: var(--color-pencil-text); font-size: 18px; line-height: 22px; }
+
+/* Dye strip: a cotton blotter with a pointed tip and the dye wicking up from it. */
+.strip {
+    --dye: var(--dye-sogan);
+    display: inline-block;
+    width: 62px;
+    height: 320px;
+    color: var(--color-ink);
+    text-decoration: none;
+    filter: drop-shadow(0 1px 1px rgb(43 31 24 / 8%)) drop-shadow(2px 6px 6px rgb(43 31 24 / 16%));
+}
+.strip--sogan { --dye: var(--dye-sogan); }
+.strip--indigo { --dye: var(--dye-indigo); }
+.strip--secang { --dye: var(--dye-secang); }
+.strip--kunyit { --dye: var(--dye-kunyit); }
+.strip__body {
+    position: relative;
+    display: block;
+    height: 100%;
+    background: var(--color-card);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), 50% 100%, 0 calc(100% - 34px));
+}
+.strip__body::before { /* the hole it hangs from */
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border: 0.8px solid var(--color-pencil);
+    border-radius: 50%;
+    background: var(--color-card-edge);
+}
+.strip__body::after { /* the stain */
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 62%;
+    bottom: 6px;
+    background: var(--dye);
+    opacity: 0.88;
+    border-radius: 50% 50% 0 0 / 16px 16px 0 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), 50% 100%, 0 calc(100% - 30px));
+}
+.strip__name {
+    position: absolute;
+    top: 22%;
+    left: 0;
+    right: 0;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 16px;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn, .link, .main-nav a { transition: background-color 120ms ease, text-decoration-thickness 120ms ease; }
+}

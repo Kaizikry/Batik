@@ -2,7 +2,7 @@
 // Demo content: products, motifs, pop-ups, story blocks and pages, with stand-in pictures.
 // Run: scripts\php.ps1 scripts\seed-demo.php   (safe to run again: nothing is duplicated)
 // Every post made here carries the meta _batik_seed (its key), which is how it is found again.
-// Names, prices and dates are placeholders. Menus are not made here.
+// Names, prices and dates are placeholders. Menus carry _batik_seed as term meta, menu items as post meta.
 
 $batik_seed_from_cli = !defined('ABSPATH');
 if ($batik_seed_from_cli) {
@@ -105,13 +105,69 @@ function batik_seed_demo_data(): array
         'privacy' => ['Privacy policy', "<p>Placeholder text, not legal advice. It will describe what personal data the shop collects (name, address, phone, email), why, and how to ask for it to be removed.</p>\n<p>$draft</p>", ''],
         'terms' => ['Terms of sale', "<p>Placeholder text, not legal advice. It will describe prices, payment, delivery, returns and who to contact.</p>\n<p>$draft</p>", ''],
     ];
-    return compact('motifs', 'products', 'popups', 'stories', 'pages');
+    // location => [menu name, items]; an item is [title, 'cat'|'page', slug] or [title, 'page', slug, '#anchor'].
+    $menus = [
+        'primary' => ['Main menu', [['Men', 'cat', 'men'], ['Women', 'cat', 'women'], ['Motifs', 'page', 'what-is-batik'], ['Find us', 'page', 'find-us']]],
+        'shop' => ['Footer: Shop', [['Men', 'cat', 'men'], ['Women', 'cat', 'women'], ['Size and care guide', 'page', 'size-care']]],
+        'learn' => ['Footer: Learn', [['Our story', 'page', 'our-story'], ['What is batik', 'page', 'what-is-batik'], ['Motif dictionary', 'page', 'what-is-batik', '#motif-dictionary']]],
+        'help' => ['Footer: Help', [['Shipping and returns', 'page', 'shipping-returns'], ['Contact', 'page', 'contact'], ['Bulk orders', 'page', 'bulk-order'], ['Privacy policy', 'page', 'privacy'], ['Terms of sale', 'page', 'terms']]],
+    ];
+    return compact('motifs', 'products', 'popups', 'stories', 'pages', 'menus');
+}
+
+/** Makes the theme menus once and fills an empty theme location. Items the owner changed are left alone. */
+function batik_seed_menus(array $menus): void
+{
+    $locations = get_theme_mod('nav_menu_locations', []);
+    foreach ($menus as $location => [$name, $items]) {
+        $found = get_terms(['taxonomy' => 'nav_menu', 'hide_empty' => false, 'fields' => 'ids', 'meta_key' => '_batik_seed', 'meta_value' => $location]);
+        $menu_id = $found ? (int) $found[0] : 0;
+        if (!$menu_id) {
+            $menu_id = wp_create_nav_menu($name);
+            if (is_wp_error($menu_id)) {
+                throw new RuntimeException("Menu $location: " . $menu_id->get_error_message());
+            }
+            update_term_meta($menu_id, '_batik_seed', $location);
+        }
+        foreach ($items as $position => $item) {
+            [$title, $kind, $slug] = $item;
+            $key = "$location:" . sanitize_title($title);
+            if (batik_seed_find('nav_menu_item', $key)) {
+                continue;
+            }
+            $args = ['menu-item-title' => $title, 'menu-item-status' => 'publish', 'menu-item-position' => $position + 1];
+            if ($kind === 'cat') {
+                $term = get_term_by('slug', $slug, 'product_cat');
+                if (!$term) {
+                    throw new RuntimeException("Menu $location: no product category $slug");
+                }
+                $args += ['menu-item-type' => 'taxonomy', 'menu-item-object' => 'product_cat', 'menu-item-object-id' => $term->term_id];
+            } else {
+                $page_id = batik_seed_find('page', $slug);
+                if (!$page_id) {
+                    throw new RuntimeException("Menu $location: no seeded page $slug");
+                }
+                $args += isset($item[3])
+                    ? ['menu-item-type' => 'custom', 'menu-item-url' => get_permalink($page_id) . $item[3]]
+                    : ['menu-item-type' => 'post_type', 'menu-item-object' => 'page', 'menu-item-object-id' => $page_id];
+            }
+            $item_id = wp_update_nav_menu_item($menu_id, 0, $args);
+            if (is_wp_error($item_id)) {
+                throw new RuntimeException("Menu item $key: " . $item_id->get_error_message());
+            }
+            update_post_meta($item_id, '_batik_seed', $key);
+        }
+        if (empty($locations[$location]) || !wp_get_nav_menu_object($locations[$location])) {
+            $locations[$location] = $menu_id;
+        }
+    }
+    set_theme_mod('nav_menu_locations', $locations);
 }
 
 /** Creates or completes all demo content. Existing posts are left as the owner edited them. */
 function batik_seed_demo(): void
 {
-    ['motifs' => $motifs, 'products' => $products, 'popups' => $popups, 'stories' => $stories, 'pages' => $pages] = batik_seed_demo_data();
+    ['motifs' => $motifs, 'products' => $products, 'popups' => $popups, 'stories' => $stories, 'pages' => $pages, 'menus' => $menus] = batik_seed_demo_data();
 
     $motif_ids = [];
     foreach ($motifs as $key => [$title, $meaning]) {
@@ -184,6 +240,8 @@ function batik_seed_demo(): void
             update_post_meta($id, '_wp_page_template', $template);
         }
     }
+
+    batik_seed_menus($menus);
 
     // So /motif/<slug>/ works as soon as the motifs exist.
     flush_rewrite_rules();

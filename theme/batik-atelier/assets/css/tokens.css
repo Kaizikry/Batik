@@ -1,0 +1,73 @@
+/* Sogan Atelier design tokens. Values from the approved design system (mockup 00). */
+
+/* Self-hosted, latin subset, SIL Open Font License (see ../fonts/OFL-*.txt). */
+@font-face {
+    font-family: "Fraunces";
+    src: url("../fonts/fraunces-300-latin.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Lato";
+    src: url("../fonts/lato-400-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Lato";
+    src: url("../fonts/lato-700-latin.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Caveat";
+    src: url("../fonts/caveat-400-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --color-paper: #F2ECE3;
+    --color-paper-2: #EAE2D6;
+    --color-paper-3: #DFD5C5;
+    --color-ink: #2B1F18;
+    --color-ink-2: #4A3B31;
+    --color-muted: #76675A;      /* small text on paper (4.6:1) and card (5.1:1) only; on paper-2 (4.2:1) and paper-3 use ink-2 */
+    --color-rule: #D2C7B8;
+    --color-card: #FAF7F1;
+    --color-card-edge: #E3DACB;
+    --color-pencil: #8A7F74;     /* lines and marks only */
+    --color-pencil-text: #6F655B; /* pencil-coloured text below 24px, for AA contrast */
+    --color-signal: #2C3A5A;     /* indigo: underlines and small marks, under 4% of a screen */
+
+    /* Dyes: cloth and swatches only, never buttons. */
+    --dye-sogan: #6B4A32;
+    --dye-sogan-line: #EFE3CF;
+    --dye-indigo: #2F3F66;
+    --dye-indigo-line: #E9E4D6;
+    --dye-secang: #9E4B36;
+    --dye-secang-line: #F2E4D2;
+    --dye-kunyit: #B98A2E;
+    --dye-kunyit-line: #F6EBCB;
+
+    --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --font-body: "Lato", "Segoe UI", system-ui, sans-serif;
+    --font-pencil: "Caveat", "Segoe Print", cursive;
+
+    --radius: 3px;
+    --gutter: clamp(20px, 4.45vw, 64px);
+    --content-max: 1440px;
+
+    --shadow:
+        0 1px 1px rgb(43 31 24 / 8%),
+        3px 8px 14px -6px rgb(43 31 24 / 14%),
+        14px 34px 54px -26px rgb(43 31 24 / 30%);
+    --shadow-s:
+        0 1px 1px rgb(43 31 24 / 8%),
+        2px 6px 10px -4px rgb(43 31 24 / 19%);
+    --shadow-press: inset 1px 2px 3px rgb(43 31 24 / 15%);
+}

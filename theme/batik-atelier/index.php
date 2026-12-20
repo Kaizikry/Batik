@@ -1,19 +1,11 @@
 <?php defined('ABSPATH') || exit; ?>
-<!doctype html>
-<html <?php language_attributes(); ?>>
-<head>
-    <meta charset="<?php bloginfo('charset'); ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <?php wp_head(); ?>
-</head>
-<body <?php body_class(); ?>>
-<?php wp_body_open(); ?>
-<main>
+<?php get_header(); ?>
+<main id="main" class="site-main" tabindex="-1">
     <?php while (have_posts()) : the_post(); ?>
-        <h1><?php the_title(); ?></h1>
-        <?php the_content(); ?>
+        <article <?php post_class('entry'); ?>>
+            <h1 class="entry__title"><?php the_title(); ?></h1>
+            <div class="entry__content"><?php the_content(); ?></div>
+        </article>
     <?php endwhile; ?>
 </main>
-<?php wp_footer(); ?>
-</body>
-</html>
+<?php get_footer(); ?>

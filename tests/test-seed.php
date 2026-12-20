@@ -114,6 +114,60 @@ test('no seeded text claims the work is hand drawn', function () {
     }
 });
 
+/** Seeded items of the menu at a theme location: [title => url], in menu order. */
+function batik_test_menu_links(string $location): array
+{
+    $menu_id = get_nav_menu_locations()[$location] ?? 0;
+    $links = [];
+    foreach (wp_get_nav_menu_items($menu_id) ?: [] as $item) {
+        if (get_post_meta($item->ID, '_batik_seed', true) !== '') {
+            $links[$item->title] = $item->url;
+        }
+    }
+    return $links;
+}
+
+test('four menus are made and placed in the theme locations', function () {
+    batik_seed_demo();
+    $page = fn ($slug) => get_permalink(get_page_by_path($slug));
+    $cat = fn ($slug) => get_term_link($slug, 'product_cat');
+    assert_same([
+        'Men' => $cat('men'),
+        'Women' => $cat('women'),
+        'Motifs' => $page('what-is-batik'),
+        'Find us' => $page('find-us'),
+    ], batik_test_menu_links('primary'));
+    assert_same([
+        'Men' => $cat('men'),
+        'Women' => $cat('women'),
+        'Size and care guide' => $page('size-care'),
+    ], batik_test_menu_links('shop'));
+    assert_same([
+        'Our story' => $page('our-story'),
+        'What is batik' => $page('what-is-batik'),
+        'Motif dictionary' => $page('what-is-batik') . '#motif-dictionary',
+    ], batik_test_menu_links('learn'));
+    assert_same([
+        'Shipping and returns' => $page('shipping-returns'),
+        'Contact' => $page('contact'),
+        'Bulk orders' => $page('bulk-order'),
+        'Privacy policy' => $page('privacy'),
+        'Terms of sale' => $page('terms'),
+    ], batik_test_menu_links('help'));
+});
+
+test('seeding twice does not duplicate menus or menu items', function () {
+    batik_seed_demo();
+    $count = fn () => [
+        count(get_terms(['taxonomy' => 'nav_menu', 'hide_empty' => false, 'meta_key' => '_batik_seed'])),
+        count(get_posts(['post_type' => 'nav_menu_item', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_batik_seed'])),
+    ];
+    $first = $count();
+    batik_seed_demo();
+    assert_same($first, $count());
+    assert_same([4, 15], $first);
+});
+
 test('motif rewrite rule is flushed', function () {
     batik_seed_demo();
     assert_true(array_key_exists('motif/([^/]+)(?:/([0-9]+))?/?$', (array) get_option('rewrite_rules')), 'motif URLs are routed');
