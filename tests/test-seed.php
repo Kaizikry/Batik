@@ -55,7 +55,7 @@ test('seeded products: 6 men, 4 women, priced, sized, pictured', function () {
 test('mockup names and prices', function () {
     $find = fn ($key) => wc_get_product(batik_test_seeded('product', [$key])[0]->ID);
     assert_same('Kemeja Bunga Raya', $find('kemeja-bunga-raya')->get_name());
-    assert_same(289.0, (float) $find('kemeja-bunga-raya')->get_variation_price('min'));
+    assert_same(309.0, (float) $find('kemeja-bunga-raya')->get_variation_price('min'));
     assert_same(359.0, (float) $find('gaun-sirih')->get_variation_price('min'));
     assert_same(229.0, (float) $find('blaus-tanjung')->get_variation_price('min'));
     assert_same(0, array_sum(batik_stock_by_size($find('kemeja-larat'))));

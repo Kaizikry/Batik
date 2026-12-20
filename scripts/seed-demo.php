@@ -73,7 +73,7 @@ function batik_seed_demo_data(): array
     ];
     // key => [name, category, price, dye, sleeve, motif, edition_total, stock by size]
     $products = [
-        'kemeja-bunga-raya' => ['Kemeja Bunga Raya', 'men', '289', 'sogan', 'short', 'bunga-raya', 3, ['M' => 1]],
+        'kemeja-bunga-raya' => ['Kemeja Bunga Raya', 'men', '309', 'sogan', 'short', 'bunga-raya', 3, ['M' => 1]],
         'kemeja-awan' => ['Kemeja Awan', 'men', '289', 'indigo', 'long', 'awan-larat', 0, ['S' => 2, 'M' => 4, 'L' => 4, 'XL' => 2, 'XXL' => 1]],
         'kemeja-sirih' => ['Kemeja Sirih', 'men', '309', 'secang', 'short', 'daun-sirih', 0, ['S' => 1, 'M' => 3, 'L' => 3, 'XL' => 2]],
         'kemeja-tanjung' => ['Kemeja Tanjung', 'men', '269', 'kunyit', 'short', 'bunga-tanjung', 0, ['S' => 2, 'M' => 3, 'L' => 3, 'XL' => 2, 'XXL' => 1]],
